@@ -1,7 +1,6 @@
 require("dotenv").config();
 const Octokit = require("@octokit/rest");
 const fetch = require("node-fetch");
-const eaw = require("eastasianwidth");
 
 const {
   GIST_ID: gistId,
@@ -15,7 +14,7 @@ const octokit = new Octokit({
 });
 
 const API_BASE =
-  "http://ws.audioscrobbler.com/2.0/?method=user.gettopartists&format=json&period=7day&";
+  "http://ws.audioscrobbler.com/2.0/?method=user.gettoptracks&format=json&period=7day&limit=10&";
 
 async function main() {
   const username = user;
@@ -40,32 +39,12 @@ async function main() {
     console.error(`music-box ran into an issue getting your Gist:\n${error}`);
   }
 
-  const numArtitst = Math.min(10, json.topartists.artist.length);
-  let playsTotal = 0;
-  for (let i = 0; i < numArtitst; i++) {
-    playsTotal += parseInt(json.topartists.artist[i].playcount, 10);
-  }
+  const numTracks = Math.min(10, json.toptracks.track.length);
 
   const lines = [];
-  for (let i = 0; i < numArtitst; i++) {
-    const plays = json.topartists.artist[i].playcount;
-    let name = json.topartists.artist[i].name.substring(0, 25);
-    // trim off long widechars
-    for (let i = 24; i >= 0; i--) {
-      if (eaw.length(name) <= 26) break;
-      name = name.substring(0, i);
-    }
-    // pad short strings
-    name = name.padEnd(26 + name.length - eaw.length(name));
-
-    lines.push(
-      [
-        name,
-        generateBarChart((plays * 100) / playsTotal, 17),
-        `${plays}`.padStart(5),
-        "plays",
-      ].join(" ")
-    );
+  for (let i = 0; i < numTracks; i++) {
+    const track = json.toptracks.track[i];
+    lines.push(`${track.name} - ${track.artist.name}`);
   }
 
   try {
@@ -83,21 +62,6 @@ async function main() {
   } catch (error) {
     console.error(`Unable to update gist\n${error}`);
   }
-}
-
-function generateBarChart(percent, size) {
-  const syms = "░▏▎▍▌▋▊▉█";
-
-  const frac = Math.floor((size * 8 * percent) / 100);
-  const barsFull = Math.floor(frac / 8);
-  if (barsFull >= size) {
-    return syms.substring(8, 9).repeat(size);
-  }
-  const semi = frac % 8;
-
-  return [syms.substring(8, 9).repeat(barsFull), syms.substring(semi, semi + 1)]
-    .join("")
-    .padEnd(size, syms.substring(0, 1));
 }
 
 async function updateGist() {
