@@ -39,12 +39,13 @@ async function main() {
     console.error(`music-box ran into an issue getting your Gist:\n${error}`);
   }
 
-  const numTracks = Math.min(10, json.toptracks.track.length);
+  const numTracks = Math.min(5, json.toptracks.track.length);
 
+  const medals = ["🥇", "🥈", "🥉", "🏅", "🏅"];
   const lines = [];
   for (let i = 0; i < numTracks; i++) {
     const track = json.toptracks.track[i];
-    lines.push(`${track.name} - ${track.artist.name}`);
+    lines.push(`${medals[i]} ${track.name} - ${track.artist.name}`);
   }
 
   try {
