@@ -14,7 +14,7 @@ const octokit = new Octokit({
 });
 
 const API_BASE =
-  "http://ws.audioscrobbler.com/2.0/?method=user.gettoptracks&format=json&period=7day&limit=10&";
+  "https://ws.audioscrobbler.com/2.0/?method=user.gettoptracks&format=json&period=7day&limit=10&";
 
 async function main() {
   const username = user;
@@ -30,6 +30,12 @@ async function main() {
   const data = await fetch(API);
   const json = await data.json();
 
+  if (json.error) {
+    throw new Error(
+      `Last.fm API error ${json.error}: ${json.message} (user: ${username})`
+    );
+  }
+
   let gist;
   try {
     gist = await octokit.gists.get({
@@ -39,12 +45,13 @@ async function main() {
     console.error(`music-box ran into an issue getting your Gist:\n${error}`);
   }
 
-  const numTracks = Math.min(5, json.toptracks.track.length);
+  const tracks = (json.toptracks && json.toptracks.track) || [];
+  const numTracks = Math.min(5, tracks.length);
 
   const medals = ["🥇", "🥈", "🥉", "🏅", "🏅"];
   const lines = [];
   for (let i = 0; i < numTracks; i++) {
-    const track = json.toptracks.track[i];
+    const track = tracks[i];
     lines.push(`${medals[i]} ${track.name} - ${track.artist.name}`);
   }
 

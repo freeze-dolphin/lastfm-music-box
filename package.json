@@ -21,6 +21,7 @@
     "dotenv": "^8.1.0",
     "eastasianwidth": "^0.2.0",
     "gist-box": "^0.3.0",
+    "node-fetch": "^2.7.0",
     "octokit": "^1.0.0-hello-world"
   }
 }
